@@ -1,6 +1,7 @@
 
 from complexity_estimator import estimate_complexity
 from route_planner import select_route
+from llm_engine import generate_response
 
 
 print("===================================")
@@ -26,20 +27,28 @@ while True:
     )
 
     print("\n----- COMPLEXITY RESULT -----")
-
     print("Complexity:", complexity_result["complexity"])
     print("Score:", complexity_result["score"])
 
     print("\n----- REQUIREMENTS -----")
-
     print("RAG Required:",
           route_result["requirements"]["requires_rag"])
-
     print("Tool Required:",
           route_result["requirements"]["requires_tool"])
 
     print("\n----- SELECTED EXECUTION ROUTE -----")
-
     print(" -> ".join(route_result["route"]))
+
+    # Phase 3: Generate AI Response
+    print("\n----- GENERATING AI RESPONSE -----")
+
+    try:
+        answer = generate_response(question)
+
+        print("\n----- AI RESPONSE -----")
+        print(answer)
+
+    except Exception as error:
+        print("\nError while generating response:", error)
 
     print("\n-----------------------------")
