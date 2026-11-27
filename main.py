@@ -1,5 +1,6 @@
 
 from complexity_estimator import estimate_complexity
+from route_planner import select_route
 
 
 print("===================================")
@@ -15,14 +16,30 @@ while True:
         print("Thank you for using IntelliRoute!")
         break
 
-    result = estimate_complexity(question)
+    # Phase 1: Estimate Complexity
+    complexity_result = estimate_complexity(question)
+
+    # Phase 2: Select Execution Route
+    route_result = select_route(
+        complexity_result,
+        question
+    )
 
     print("\n----- COMPLEXITY RESULT -----")
 
-    print("Question:", question)
+    print("Complexity:", complexity_result["complexity"])
+    print("Score:", complexity_result["score"])
 
-    print("Complexity:", result["complexity"])
+    print("\n----- REQUIREMENTS -----")
 
-    print("Complexity Score:", result["score"])
+    print("RAG Required:",
+          route_result["requirements"]["requires_rag"])
 
-    print("-----------------------------")
+    print("Tool Required:",
+          route_result["requirements"]["requires_tool"])
+
+    print("\n----- SELECTED EXECUTION ROUTE -----")
+
+    print(" -> ".join(route_result["route"]))
+
+    print("\n-----------------------------")
