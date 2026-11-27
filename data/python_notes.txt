@@ -1,0 +1,35 @@
+Python Programming Notes
+
+Python is a high-level, interpreted programming language.
+It is widely used in web development, automation, artificial intelligence,
+machine learning, and data science.
+
+Object-Oriented Programming:
+
+Object-Oriented Programming (OOP) is a programming approach
+based on classes and objects.
+
+Class:
+A class is a blueprint for creating objects.
+
+Object:
+An object is an instance of a class.
+
+Inheritance:
+Inheritance is an OOP concept in which one class acquires
+the properties and methods of another class.
+
+The parent class is also called the base class.
+The child class is also called the derived class.
+
+Advantages of Inheritance:
+1. Code reusability.
+2. Reduced code duplication.
+3. Easier maintenance.
+
+Encapsulation:
+Encapsulation means combining data and methods into a single unit
+and controlling access to the internal data.
+
+Polymorphism:
+Polymorphism means one interface can have different implementations.
