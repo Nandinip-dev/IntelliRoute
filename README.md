@@ -13,11 +13,12 @@ The project is developed as a learning and practice implementation of an **adapt
 - **Complexity Estimation:** Classifies queries into Easy, Medium, and Difficult categories.
 - **Dynamic Route Planning:** Selects execution routes based on query complexity and requirements.
 - **LLM Integration:** Uses a locally running Ollama model (`llama3.2`) for AI response generation.
-- **Calculator Tool:** Executes mathematical calculations and provides verified results to the LLM.
+- **Calculator Tool:** Executes mathematical calculations and provides calculation results to the LLM.
 - **RAG Integration:** Retrieves relevant information from PDF and TXT documents using vector search.
 - **Confidence Estimation:** Estimates response confidence using answer characteristics and predefined rules.
 - **Response Verification:** Uses an LLM-based verifier to evaluate generated responses.
 - **Automatic Escalation:** Generates an improved response when verification fails.
+- **Modular Architecture:** Organizes the application into separate Python packages for easier maintenance and future development.
 
 ## Project Architecture
 
@@ -52,11 +53,9 @@ IntelliRoute follows a multi-stage query-processing workflow:
 - **Programming Language:** Python 3.12
 - **AI Model:** Ollama – Llama 3.2
 - **LLM Integration:** Ollama Python Library
-- **RAG Framework Components:**
-  - Sentence Transformers (`all-MiniLM-L6-v2`)
-  - ChromaDB
-  - PyPDF
+- **Embedding Model:** Sentence Transformers (`all-MiniLM-L6-v2`)
 - **Vector Database:** ChromaDB
+- **Document Processing:** PyPDF
 - **Development Environment:** VS Code
 - **Version Control:** Git and GitHub
 
@@ -65,30 +64,53 @@ IntelliRoute follows a multi-stage query-processing workflow:
 ```text
 IntelliRoute/
 │
+├── src/
+│   └── intelliroute/
+│       ├── __init__.py
+│       ├── main.py
+│       │
+│       ├── core/
+│       │   ├── __init__.py
+│       │   └── complexity_estimator.py
+│       │
+│       ├── routing/
+│       │   ├── __init__.py
+│       │   └── route_planner.py
+│       │
+│       ├── llm/
+│       │   ├── __init__.py
+│       │   └── llm_engine.py
+│       │
+│       ├── tools/
+│       │   ├── __init__.py
+│       │   └── calculator_tool.py
+│       │
+│       ├── rag/
+│       │   ├── __init__.py
+│       │   ├── document_loader.py
+│       │   ├── text_chunker.py
+│       │   ├── embedding_engine.py
+│       │   ├── vector_store.py
+│       │   ├── retriever.py
+│       │   └── rag_generator.py
+│       │
+│       └── verification/
+│           ├── __init__.py
+│           ├── confidence_checker.py
+│           ├── response_verifier.py
+│           └── escalation_engine.py
+│
 ├── data/
 │   └── python_notes.txt
 │
-├── complexity_estimator.py
-├── route_planner.py
-├── llm_engine.py
-├── calculator_tool.py
-├── document_loader.py
-├── text_chunker.py
-├── embedding_engine.py
-├── vector_store.py
-├── retriever.py
-├── rag_generator.py
-├── confidence_checker.py
-├── response_verifier.py
-├── escalation_engine.py
-│
-├── main.py
+├── tests/
+├── rag_storage/          # Local ChromaDB storage (not committed)
 ├── requirements.txt
 ├── .gitignore
 └── README.md
 ```
 
-*Note: `rag_storage/` contains the local persistent ChromaDB database and is not included in Git.*
+*Note: `venv/` and `rag_storage/` are local directories and should be excluded from Git using `.gitignore`.*
 
 ## Installation and Setup
 
@@ -121,11 +143,11 @@ pip install -r requirements.txt
 
 ### 5. Install and Start Ollama
 
-Install Ollama from:
+Download and install Ollama from:
 
 https://ollama.com/
 
-Download the required model:
+Pull the required model:
 
 ```bash
 ollama pull llama3.2
@@ -135,31 +157,34 @@ Make sure the Ollama service is running before starting IntelliRoute.
 
 ### 6. Run the Application
 
-```bash
-python main.py
+From the project root directory, run:
+
+```powershell
+$env:PYTHONPATH = "src"
+python -m intelliroute.main
 ```
+
+**Important:** The `PYTHONPATH` command makes the `src` directory available to Python so it can locate the `intelliroute` package.
 
 ## Example Queries
 
-**1. General AI Query**
+### 1. General AI Query
 
 ```text
 What is Artificial Intelligence?
 ```
 
-Expected route: `fast_llm`
+Expected route: `fast_llm` (depending on complexity classification).
 
-**2. Calculator Query**
+### 2. Calculator Query
 
 ```text
 Calculate 25% of 800.
 ```
 
-Expected route: `calculator -> medium_llm`
+Expected calculation result: `200`.
 
-Expected calculation result: `200`
-
-**3. Document-Based Query**
+### 3. Document-Based Query
 
 ```text
 Explain inheritance from my notes.
@@ -167,13 +192,13 @@ Explain inheritance from my notes.
 
 Expected route: `rag -> fast_llm` (depending on complexity classification).
 
-**4. Complex Query**
+### 4. Complex Query
 
 ```text
 Analyze the differences between machine learning and deep learning.
 ```
 
-Expected route: `advanced_llm -> verifier` (depending on detected requirements).
+Expected route: `advanced_llm -> verifier` (depending on detected requirements and verification flow).
 
 ## Current Limitations
 
@@ -183,6 +208,7 @@ Expected route: `advanced_llm -> verifier` (depending on detected requirements).
 - LLM-based verification may occasionally produce incorrect judgments.
 - PDF extraction currently supports selectable text; scanned PDFs requiring OCR are not yet supported.
 - Automatic escalation currently performs a limited retry.
+- Performance-based adaptive routing is not yet implemented.
 
 ## Upcoming Improvements
 
