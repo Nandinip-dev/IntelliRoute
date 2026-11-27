@@ -4,6 +4,8 @@ from route_planner import select_route
 from llm_engine import generate_response
 from calculator_tool import calculate
 from retriever import retrieve_documents
+from confidence_checker import estimate_confidence
+from escalation_engine import generate_with_escalation
 
 
 print("===================================")
@@ -11,18 +13,19 @@ print("       INTELLIROUTE SYSTEM")
 print("     Smart AI Query Router")
 print("===================================")
 
+
 while True:
 
     question = input("\nEnter your question (or type exit): ")
 
-    if question.lower() == "exit":
+    if question.lower().strip() == "exit":
         print("Thank you for using IntelliRoute!")
         break
 
-    # Phase 1: Complexity estimation
+    # Phase 1: Complexity Estimation
     complexity_result = estimate_complexity(question)
 
-    # Phase 2: Route selection
+    # Phase 2: Dynamic Route Selection
     route_result = select_route(complexity_result, question)
     selected_route = route_result["route"]
 
@@ -41,60 +44,64 @@ while True:
     rag_context = None
     rag_failed = False
 
-    # Phase 5: RAG execution
-    if "rag" in selected_route:
+    try:
 
-        print("\n----- RAG DOCUMENT RETRIEVAL -----")
+        # Phase 5: RAG Document Retrieval
+        if "rag" in selected_route:
 
-        retrieved_chunks = retrieve_documents(
-            question,
-            top_k=3
-        )
+            print("\n----- RAG DOCUMENT RETRIEVAL -----")
 
-        if retrieved_chunks:
-
-            rag_context = "\n\n".join(
-                chunk["text"]
-                for chunk in retrieved_chunks
+            retrieved_chunks = retrieve_documents(
+                question,
+                top_k=3
             )
 
-            print("Retrieved chunks:", len(retrieved_chunks))
-            print("Document context retrieved successfully!")
+            if retrieved_chunks:
 
-        else:
-            print("No relevant information found in the document.")
-            rag_failed = True
+                rag_context = "\n\n".join(
+                    chunk["text"]
+                    for chunk in retrieved_chunks
+                )
 
-    # Phase 4: Calculator execution
-    if "calculator" in selected_route:
+                print("Retrieved chunks:", len(retrieved_chunks))
+                print("Document context retrieved successfully!")
 
-        print("\n----- CALCULATOR EXECUTION -----")
+            else:
+                print("No relevant information found in the document.")
+                rag_failed = True
 
-        calculation_result = calculate(question)
+        # Phase 4: Calculator Execution
+        if "calculator" in selected_route:
 
-        if calculation_result["success"]:
+            print("\n----- CALCULATOR EXECUTION -----")
 
-            print("Operation:", calculation_result["operation"])
-            print("Calculated Result:", calculation_result["result"])
+            calculation_result = calculate(question)
 
-            calculation_context = (
-                f"Operation: {calculation_result['operation']}\n"
-                f"Verified result: {calculation_result['result']}"
+            if calculation_result["success"]:
+
+                print("Operation:", calculation_result["operation"])
+                print("Calculated Result:", calculation_result["result"])
+
+                calculation_context = (
+                    f"Operation: {calculation_result['operation']}\n"
+                    f"Verified result: {calculation_result['result']}"
+                )
+
+            else:
+                print("Calculator Error:", calculation_result["error"])
+
+        # Stop if RAG retrieval failed
+        if rag_failed:
+
+            print(
+                "\nCannot generate a document-based answer because "
+                "no relevant document information was retrieved."
             )
 
         else:
-            print("Calculator Error:", calculation_result["error"])
 
-    # Phase 3 and Phase 5: LLM response generation
-    print("\n----- GENERATING AI RESPONSE -----")
-
-    if rag_failed:
-        print("Cannot generate a document-based answer because "
-              "no relevant document information was retrieved.")
-
-    else:
-
-        try:
+            # Phase 3: LLM Response Generation
+            print("\n----- GENERATING AI RESPONSE -----")
 
             answer = generate_response(
                 question,
@@ -105,7 +112,47 @@ while True:
             print("\n----- AI RESPONSE -----")
             print(answer)
 
-        except Exception as error:
-            print("\nError while generating response:", error)
+            # Phase 6: Confidence Estimation
+            confidence_result = estimate_confidence(answer)
+
+            print("\n----- CONFIDENCE RESULT -----")
+            print("Confidence:", confidence_result["confidence"], "%")
+            print("Level:", confidence_result["level"])
+            print("Decision:", confidence_result["decision"])
+
+            # Phase 6: Verification and Automatic Escalation
+            if confidence_result["decision"] != "Accept":
+
+                print("\n----- AI RESPONSE VERIFICATION -----")
+
+                escalation_result = generate_with_escalation(
+                    question=question,
+                    initial_answer=answer,
+                    context=rag_context,
+                    calculation_context=calculation_context
+                )
+
+                answer = escalation_result["answer"]
+
+                print("\n----- FINAL ESCALATION RESULT -----")
+                print("Final Answer:")
+                print(answer)
+
+                print(
+                    "Final Confidence:",
+                    escalation_result["confidence"]["confidence"],
+                    "%"
+                )
+
+                print("Status:", escalation_result["status"])
+                print("Retry Count:", escalation_result["retry_count"])
+
+            else:
+
+                print("\nAnswer accepted based on confidence estimation.")
+
+    except Exception as error:
+
+        print("\nError while processing the question:", error)
 
     print("\n--------------------------------")
