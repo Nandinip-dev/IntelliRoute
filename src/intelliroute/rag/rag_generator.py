@@ -1,6 +1,5 @@
-
-from retriever import retrieve_documents
-from llm_engine import generate_response
+from intelliroute.rag.retriever import retrieve_documents
+from intelliroute.llm.llm_engine import generate_response
 
 
 def generate_rag_answer(question):

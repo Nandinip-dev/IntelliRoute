@@ -1,9 +1,9 @@
 
 import chromadb
 
-from document_loader import load_document
-from text_chunker import create_chunks
-from embedding_engine import generate_embeddings
+from intelliroute.rag.document_loader import load_document
+from intelliroute.rag.text_chunker import create_chunks
+from intelliroute.rag.embedding_engine import generate_embeddings
 
 
 # Create a persistent ChromaDB database
@@ -17,6 +17,12 @@ collection = client.get_or_create_collection(
 )
 
 
+# Function to access the ChromaDB collection
+def get_collection():
+    return collection
+
+
+# Function to store document chunks and embeddings
 def store_chunks(chunks, embeddings):
 
     ids = [
@@ -47,6 +53,7 @@ def store_chunks(chunks, embeddings):
     return len(chunks)
 
 
+# Run this file directly to store documents
 if __name__ == "__main__":
 
     print("\nLoading document...")
