@@ -1,4 +1,5 @@
-
+from intelliroute.rag.document_loader import load_document
+from intelliroute.rag.text_chunker import create_chunks
 from sentence_transformers import SentenceTransformer
 
 
@@ -23,8 +24,8 @@ def generate_embeddings(texts):
 
 if __name__ == "__main__":
 
-    from document_loader import load_document
-    from text_chunker import create_chunks
+    from intelliroute.rag.document_loader import load_document
+    from intelliroute.rag.text_chunker import create_chunks
 
     documents = load_document("data/python_notes.txt")
 

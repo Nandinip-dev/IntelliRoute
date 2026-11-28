@@ -1,4 +1,4 @@
-
+from intelliroute.rag.document_loader import load_document
 def split_text(text, chunk_size=500, overlap=100):
 
     if chunk_size <= 0:
@@ -54,7 +54,7 @@ def create_chunks(documents, chunk_size=500, overlap=100):
 # Test chunking independently
 if __name__ == "__main__":
 
-    from document_loader import load_document
+    from intelliroute.rag.document_loader import load_document
 
     documents = load_document("data/python_notes.txt")
 

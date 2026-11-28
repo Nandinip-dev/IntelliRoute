@@ -1,4 +1,5 @@
 
+from pathlib import Path
 import chromadb
 
 from intelliroute.rag.document_loader import load_document
@@ -6,9 +7,19 @@ from intelliroute.rag.text_chunker import create_chunks
 from intelliroute.rag.embedding_engine import generate_embeddings
 
 
+# Get the main project directory
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+
+# Set the ChromaDB storage location
+RAG_STORAGE = PROJECT_ROOT / "rag_storage"
+
+# Set the source document path
+DOCUMENT_PATH = PROJECT_ROOT / "data" / "python_notes.txt"
+
+
 # Create a persistent ChromaDB database
 client = chromadb.PersistentClient(
-    path="rag_storage"
+    path=str(RAG_STORAGE)
 )
 
 # Create or access a collection
@@ -38,7 +49,7 @@ def store_chunks(chunks, embeddings):
     metadatas = [
         {
             "page": chunk["page"],
-            "source": "python_notes.txt"
+            "source": DOCUMENT_PATH.name
         }
         for chunk in chunks
     ]
@@ -58,9 +69,7 @@ if __name__ == "__main__":
 
     print("\nLoading document...")
 
-    documents = load_document(
-        "data/python_notes.txt"
-    )
+    documents = load_document(DOCUMENT_PATH)
 
     print("Creating text chunks...")
 
@@ -82,7 +91,7 @@ if __name__ == "__main__":
     print("\n----- CHROMADB STORAGE RESULT -----")
     print("Total chunks stored:", total)
     print("Collection name:", collection.name)
-    print("Database location: rag_storage")
+    print("Database location:", RAG_STORAGE)
 
     print("\nStored records:", collection.count())
 
